@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<conversation id="d43d479b8a53434785e7b9c332dc0139" schema="1" title="XML lecture notes" pinned="false" created="2026-11-24T02:51:28.912895+00:00" updated="2026-11-24T02:51:28.997760+00:00" active="c5ea038c15fa45f4985f8d5d33d62b36">
+  <message id="3aba8188dbc04c16b2342d7c22eec57a" role="user" kind="append" status="complete" created="2026-11-24T02:51:28.916991+00:00">
+    <text>What is XML?</text>
+  </message>
+  <message id="4afc7f6b8e714feb9461ab4f7286eb2b" role="assistant" kind="append" status="complete" created="2026-11-24T02:51:28.926082+00:00" parent="3aba8188dbc04c16b2342d7c22eec57a">
+    <text>XML is a markup language.</text>
+  </message>
+  <message id="c5ea038c15fa45f4985f8d5d33d62b36" role="assistant" kind="regenerate" status="complete" created="2026-11-24T02:51:28.997738+00:00" parent="3aba8188dbc04c16b2342d7c22eec57a">
+    <text>XML describes structured documents and data.</text>
+  </message>
+</conversation>

@@ -1,0 +1,31 @@
+test_clear_history_deletes_every_token (test_durability.DurabilityTests.test_clear_history_deletes_every_token) ... ok
+test_crash_during_clear_is_replayed_on_reopen (test_durability.DurabilityTests.test_crash_during_clear_is_replayed_on_reopen) ... ok
+test_deleting_conversation_removes_its_embedded_shares (test_durability.DurabilityTests.test_deleting_conversation_removes_its_embedded_shares) ... ok
+test_journal_rejects_unknown_operation (test_durability.DurabilityTests.test_journal_rejects_unknown_operation) ... ok
+test_malformed_token_is_rejected (test_durability.DurabilityTests.test_malformed_token_is_rejected) ... ok
+test_replay_ignores_already_removed_files (test_durability.DurabilityTests.test_replay_ignores_already_removed_files) ... ok
+test_share_is_embedded_and_token_encodes_conversation (test_durability.DurabilityTests.test_share_is_embedded_and_token_encodes_conversation) ... ok
+test_share_survives_edit_and_revoke_removes_element (test_durability.DurabilityTests.test_share_survives_edit_and_revoke_removes_element) ... ok
+test_concurrent_persona_creation (test_personas.PersonaTests.test_concurrent_persona_creation) ... ok
+test_crud_and_xml_persistence (test_personas.PersonaTests.test_crud_and_xml_persistence) ... ok
+test_message_keeps_persona_snapshot (test_personas.PersonaTests.test_message_keeps_persona_snapshot) ... ok
+test_validation (test_personas.PersonaTests.test_validation) ... ok
+test_append_with_same_prefix_persona_no_deadlock (test_robustness.RobustnessTests.test_append_with_same_prefix_persona_no_deadlock) ... ok
+test_branch_rejects_cycle_without_hanging (test_robustness.RobustnessTests.test_branch_rejects_cycle_without_hanging) ... ok
+test_branch_rejects_dangling_parent (test_robustness.RobustnessTests.test_branch_rejects_dangling_parent) ... ok
+test_clear_history_revokes_all_tokens (test_robustness.RobustnessTests.test_clear_history_revokes_all_tokens) ... ok
+test_deleting_conversation_revokes_its_tokens (test_robustness.RobustnessTests.test_deleting_conversation_revokes_its_tokens) ... ok
+test_export_destination_must_be_outside_store (test_robustness.RobustnessTests.test_export_destination_must_be_outside_store) ... ok
+test_page_rejects_malformed_before (test_robustness.RobustnessTests.test_page_rejects_malformed_before) ... ok
+test_branches_and_feedback (test_store.ChatStoreTests.test_branches_and_feedback) ... ok
+test_four_processes_same_document (test_store.ChatStoreTests.test_four_processes_same_document) ... ok
+test_history_and_search (test_store.ChatStoreTests.test_history_and_search) ... ok
+test_locked_reader_finishes_before_record_replacement (test_store.ChatStoreTests.test_locked_reader_finishes_before_record_replacement) ... ok
+test_process_exit_before_publish (test_store.ChatStoreTests.test_process_exit_before_publish) ... ok
+test_share_export (test_store.ChatStoreTests.test_share_export) ... ok
+test_validation_and_replace_error (test_store.ChatStoreTests.test_validation_and_replace_error) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 2.398s
+
+OK

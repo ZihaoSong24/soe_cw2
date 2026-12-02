@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatStore for DeepSeek</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">&lt;/&gt;</div>
+      <div>
+        <div class="brand-title">ChatStore</div>
+        <div class="brand-sub">DeepSeek conversation archive</div>
+      </div>
+    </div>
+    <span id="connection-dot" class="dot dot-off" title="DeepSeek page status"></span>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="current"><span class="tab-ico">◈</span> Current chat</button>
+    <button class="tab" data-tab="history"><span class="tab-ico">▤</span> Archive</button>
+  </nav>
+
+  <!-- CURRENT CHAT -->
+  <section id="tab-current" class="tab-panel active">
+    <div class="hero-card">
+      <div class="hero-title">Your chat, as XML.</div>
+      <div class="hero-sub">Fetch a DeepSeek conversation and save it locally.</div>
+      <div class="hero-actions">
+        <button id="btn-fetch" class="btn btn-primary"><span class="btn-ico">↓</span> Fetch conversation</button>
+        <button id="btn-export" class="btn btn-ghost"><span class="btn-ico">↗</span> Export XML</button>
+      </div>
+    </div>
+
+    <div id="status" class="status">Open chat.deepseek.com, then press Fetch conversation.</div>
+
+    <div class="meta-card">
+      <div class="meta-row">
+        <label for="meta-title">Title</label>
+        <input id="meta-title" type="text" placeholder="Conversation title">
+      </div>
+      <div class="meta-row two">
+        <div><label for="meta-persona">Persona</label><input id="meta-persona" type="text" placeholder="e.g. Study tutor"></div>
+        <div><label for="meta-note">Local note</label><input id="meta-note" type="text" placeholder="Private note"></div>
+      </div>
+    </div>
+
+    <div id="message-list" class="message-list">
+      <div class="empty">
+        <div class="empty-ico">◇</div>
+        <div>No messages yet</div>
+        <div class="empty-hint">Fetch a chat to see it here</div>
+      </div>
+    </div>
+    <button id="btn-save" class="btn btn-wide"><span class="btn-ico">＋</span> Save to archive</button>
+    <span id="save-hint" class="hint"></span>
+  </section>
+
+  <!-- ARCHIVE -->
+  <section id="tab-history" class="tab-panel">
+    <div class="search-wrap">
+      <span class="search-ico">⌕</span>
+      <input id="archive-search" type="search" placeholder="Search titles, notes, messages…">
+    </div>
+    <div id="archive-list" class="archive-list">
+      <div class="empty">
+        <div class="empty-ico">▤</div>
+        <div>Archive is empty</div>
+        <div class="empty-hint">Save a conversation to get started</div>
+      </div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <footer class="footer">
+    <span class="footer-badge">LOCAL · XML · IndexedDB</span>
+    <button id="btn-export-all" class="link-btn">Export all ↗</button>
+  </footer>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

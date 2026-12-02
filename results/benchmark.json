@@ -1,0 +1,151 @@
+{
+  "environment": {
+    "system": "Darwin",
+    "release": "25.3.0",
+    "python": "3.13.12",
+    "processor": "arm",
+    "logical_cpus_visible": 10,
+    "parent_peak_rss_kib": 42224
+  },
+  "query_runs": [
+    {
+      "conversations": 64,
+      "xml_bytes": 16805561,
+      "operation": "list_20",
+      "median_ms": 4.35,
+      "samples_ms": [
+        4.55,
+        4.14,
+        4.65,
+        4.35,
+        4.09
+      ]
+    },
+    {
+      "conversations": 64,
+      "xml_bytes": 16805561,
+      "operation": "title_search",
+      "median_ms": 4.47,
+      "samples_ms": [
+        4.31,
+        4.18,
+        5.08,
+        4.47,
+        4.48
+      ]
+    },
+    {
+      "conversations": 64,
+      "xml_bytes": 16805561,
+      "operation": "content_miss",
+      "median_ms": 36.86,
+      "samples_ms": [
+        36.86,
+        37.6,
+        36.99,
+        36.63,
+        36.4
+      ]
+    },
+    {
+      "conversations": 512,
+      "xml_bytes": 134444951,
+      "operation": "list_20",
+      "median_ms": 33.14,
+      "samples_ms": [
+        33.93,
+        33.21,
+        32.74,
+        32.88,
+        33.14
+      ]
+    },
+    {
+      "conversations": 512,
+      "xml_bytes": 134444951,
+      "operation": "title_search",
+      "median_ms": 32.34,
+      "samples_ms": [
+        32.34,
+        31.24,
+        30.76,
+        33.83,
+        34.86
+      ]
+    },
+    {
+      "conversations": 512,
+      "xml_bytes": 134444951,
+      "operation": "content_miss",
+      "median_ms": 288.57,
+      "samples_ms": [
+        294.26,
+        288.57,
+        287.94,
+        288.7,
+        288.22
+      ]
+    },
+    {
+      "conversations": 4096,
+      "xml_bytes": 1075563343,
+      "operation": "list_20",
+      "median_ms": 224.7,
+      "samples_ms": [
+        223.87,
+        225.21,
+        228.28,
+        224.7,
+        222.51
+      ]
+    },
+    {
+      "conversations": 4096,
+      "xml_bytes": 1075563343,
+      "operation": "title_search",
+      "median_ms": 223.19,
+      "samples_ms": [
+        223.19,
+        222.64,
+        222.42,
+        224.04,
+        237.13
+      ]
+    },
+    {
+      "conversations": 4096,
+      "xml_bytes": 1075563343,
+      "operation": "content_miss",
+      "median_ms": 2318.22,
+      "samples_ms": [
+        2315.02,
+        2315.63,
+        2355.02,
+        2359.88,
+        2318.22
+      ]
+    }
+  ],
+  "contention_runs": [
+    {
+      "workers": 1,
+      "messages_per_trial": 120,
+      "median_ops_s": 978.85,
+      "samples_ops_s": [
+        917.31,
+        978.85,
+        985.78
+      ]
+    },
+    {
+      "workers": 4,
+      "messages_per_trial": 120,
+      "median_ops_s": 968.01,
+      "samples_ops_s": [
+        958.58,
+        968.01,
+        968.99
+      ]
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="hexId">
+    <xs:restriction base="xs:string"><xs:pattern value="[a-f0-9]{32}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="shareToken">
+    <xs:restriction base="xs:string"><xs:pattern value="[a-f0-9]{48}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="role">
+    <xs:restriction base="xs:string"><xs:enumeration value="user"/><xs:enumeration value="assistant"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="status">
+    <xs:restriction base="xs:string"><xs:enumeration value="complete"/><xs:enumeration value="stopped"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="kind">
+    <xs:restriction base="xs:string"><xs:enumeration value="append"/><xs:enumeration value="edit"/>
+      <xs:enumeration value="regenerate"/><xs:enumeration value="continue"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="vote">
+    <xs:restriction base="xs:string"><xs:enumeration value="up"/><xs:enumeration value="down"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="title">
+    <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="160"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="personaName">
+    <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="40"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="avatar">
+    <xs:restriction base="xs:string"><xs:minLength value="1"/><xs:maxLength value="8"/></xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="color">
+    <xs:restriction base="xs:string"><xs:pattern value="#[0-9A-Fa-f]{6}"/></xs:restriction>
+  </xs:simpleType>
+  <xs:complexType name="speaker">
+    <xs:attribute name="id" type="hexId" use="required"/>
+    <xs:attribute name="name" type="personaName" use="required"/>
+    <xs:attribute name="avatar" type="avatar" use="required"/>
+    <xs:attribute name="color" type="color" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="message">
+    <xs:sequence>
+      <xs:element name="speaker" type="speaker" minOccurs="0"/>
+      <xs:element name="text" type="xs:string"/>
+      <xs:element name="reasoning" type="xs:string" minOccurs="0"/>
+      <xs:element name="source" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="attachment" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="hexId" use="required"/>
+    <xs:attribute name="parent" type="hexId"/>
+    <xs:attribute name="role" type="role" use="required"/>
+    <xs:attribute name="status" type="status" use="required"/>
+    <xs:attribute name="kind" type="kind" use="required"/>
+    <xs:attribute name="created" type="xs:dateTime" use="required"/>
+    <xs:attribute name="feedback" type="vote"/>
+  </xs:complexType>
+  <xs:complexType name="shareType">
+    <xs:sequence>
+      <xs:element name="item" minOccurs="0" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence><xs:element name="text" type="xs:string"/></xs:sequence>
+          <xs:attribute name="id" type="hexId" use="required"/>
+          <xs:attribute name="role" type="role" use="required"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence>
+    <xs:attribute name="id" type="shareToken" use="required"/>
+    <xs:attribute name="schema" type="xs:positiveInteger" use="required" fixed="1"/>
+    <xs:attribute name="title" type="title" use="required"/>
+    <xs:attribute name="created" type="xs:dateTime" use="required"/>
+  </xs:complexType>
+  <xs:element name="conversation">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="message" type="message"/>
+        <xs:element name="share" type="shareType"/>
+      </xs:choice>
+      <xs:attribute name="id" type="hexId" use="required"/>
+      <xs:attribute name="schema" type="xs:positiveInteger" use="required" fixed="1"/>
+      <xs:attribute name="title" type="title" use="required"/>
+      <xs:attribute name="pinned" type="xs:boolean" use="required"/>
+      <xs:attribute name="created" type="xs:dateTime" use="required"/>
+      <xs:attribute name="updated" type="xs:dateTime" use="required"/>
+      <xs:attribute name="active" type="hexId"/>
+      <xs:attribute name="user_persona" type="hexId"/>
+      <xs:attribute name="assistant_persona" type="hexId"/>
+    </xs:complexType>
+    <xs:key name="messageId"><xs:selector xpath="message"/><xs:field xpath="@id"/></xs:key>
+    <xs:keyref name="messageParent" refer="messageId"><xs:selector xpath="message"/><xs:field xpath="@parent"/></xs:keyref>
+    <xs:keyref name="activeMessage" refer="messageId"><xs:selector xpath="."/><xs:field xpath="@active"/></xs:keyref>
+    <xs:key name="shareId"><xs:selector xpath="share"/><xs:field xpath="@id"/></xs:key>
+  </xs:element>
+  <xs:element name="persona">
+    <xs:complexType>
+      <xs:sequence><xs:element name="description" type="xs:string"/></xs:sequence>
+      <xs:attribute name="id" type="hexId" use="required"/>
+      <xs:attribute name="name" type="personaName" use="required"/>
+      <xs:attribute name="avatar" type="avatar" use="required"/>
+      <xs:attribute name="color" type="color" use="required"/>
+      <xs:attribute name="created" type="xs:dateTime" use="required"/>
+      <xs:attribute name="updated" type="xs:dateTime" use="required"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="history">
+    <xs:complexType>
+      <xs:sequence><xs:element ref="conversation" minOccurs="0" maxOccurs="unbounded"/></xs:sequence>
+      <xs:attribute name="schema" type="xs:positiveInteger" use="required" fixed="1"/>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="intent">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="conversation" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType><xs:attribute name="id" type="hexId" use="required"/></xs:complexType>
+        </xs:element>
+      </xs:sequence>
+      <xs:attribute name="id" type="hexId" use="required"/>
+      <xs:attribute name="schema" type="xs:positiveInteger" use="required" fixed="1"/>
+      <xs:attribute name="operation"><xs:simpleType>
+        <xs:restriction base="xs:string"><xs:enumeration value="clear_history"/></xs:restriction>
+      </xs:simpleType></xs:attribute>
+      <xs:attribute name="created" type="xs:dateTime" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

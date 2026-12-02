@@ -1,0 +1,1 @@
+PASS: conversation, share, history and the packaged example validate against data/conversation.xsd.

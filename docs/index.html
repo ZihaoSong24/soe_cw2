@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatStore for DeepSeek — Export your chats to XML</title>
+  <style>
+    :root { --ink:#1b1f24; --muted:#5b6470; --accent:#0f766e; --soft:#e6f5f3; --line:#e3e6ea; --bg:#fafbfc; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+    .wrap { max-width:860px; margin:0 auto; padding:0 22px; }
+    header { padding:64px 0 40px; text-align:center; }
+    .logo { display:inline-flex; align-items:center; gap:10px; margin-bottom:14px; }
+    .logo img { width:40px; height:40px; }
+    .logo span { font-size:17px; font-weight:700; letter-spacing:-.3px; }
+    h1 { font-size:36px; line-height:1.2; letter-spacing:-1px; margin:0 0 14px; }
+    h1 em { font-style:normal; color:var(--accent); }
+    .tagline { font-size:18px; color:var(--muted); max-width:600px; margin:0 auto 26px; }
+    .cta-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn { display:inline-block; padding:13px 22px; border-radius:10px; font-weight:600; text-decoration:none; font-size:15px; }
+    .btn-primary { background:var(--accent); color:#fff; }
+    .btn-primary:hover { background:#0d9488; }
+    .btn-ghost { background:#fff; color:var(--ink); border:1px solid var(--line); }
+    .btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+    .note { font-size:13px; color:var(--muted); margin-top:16px; }
+    section { padding:36px 0; border-top:1px solid var(--line); }
+    h2 { font-size:23px; letter-spacing:-.4px; margin:0 0 18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; }
+    .card h3 { margin:0 0 6px; font-size:15px; }
+    .card p { margin:0; color:var(--muted); font-size:13px; }
+    .badge { display:inline-block; background:var(--soft); color:var(--accent); font-size:12px; font-weight:600; padding:3px 10px; border-radius:20px; margin-bottom:8px; }
+    ol.steps { padding-left:22px; }
+    ol.steps li { margin-bottom:11px; }
+    code { background:#eef1f4; padding:2px 6px; border-radius:5px; font:13px ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .warn { background:#fff8e6; border:1px solid #f5d98a; border-radius:10px; padding:14px 16px; font-size:13px; color:#6b5400; }
+    footer { text-align:center; padding:34px 0 50px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
+    .shot { width:100%; border:1px solid var(--line); border-radius:12px; margin-top:16px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo"><img src="../extension/icon48.png" alt=""><span>ChatStore</span></div>
+      <h1>Export your DeepSeek chats to <em>XML</em></h1>
+      <p class="tagline">A free browser extension that saves your real DeepSeek conversations as structured XML — locally, privately, with no API key and no data uploaded.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="chatstore-deepseek-extension.zip" download>Download ZIP</a>
+        <a class="btn btn-ghost" href="#install">How to install</a>
+      </div>
+      <div class="note">Free and open source · Works on Chrome, Edge, Brave and Opera · No account required</div>
+    </header>
+
+    <section id="features">
+      <h2>What it does</h2>
+      <div class="grid">
+        <div class="card"><span class="badge">Export</span><h3>Export to XML</h3><p>One click saves the current DeepSeek conversation as clean, structured XML — the same format used in the coursework.</p></div>
+        <div class="card"><span class="badge">Archive</span><h3>Local history</h3><p>Save conversations to an in-browser archive. Search by title, note, persona or message text.</p></div>
+        <div class="card"><span class="badge">Organise</span><h3>Notes &amp; persona</h3><p>Attach a private note and a persona label to each conversation. Export the whole archive as one XML file.</p></div>
+        <div class="card"><span class="badge">Privacy</span><h3>100% local</h3><p>Everything stays in your browser's IndexedDB. No API calls, no account, no server, no telemetry.</p></div>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Install in 30 seconds</h2>
+      <ol class="steps">
+        <li>Click <strong>Download ZIP</strong> above and unzip it. You will get a folder named <code>chatstore-deepseek-extension</code>.</li>
+        <li>Open a new tab and go to <code>chrome://extensions</code> (or <code>edge://extensions</code>).</li>
+        <li>Turn on <strong>Developer mode</strong> using the toggle in the top-right corner.</li>
+        <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+        <li>Open <a href="https://chat.deepseek.com/" target="_blank" rel="noopener">chat.deepseek.com</a>. Click the extension icon to open the side panel, or use the floating <strong>XML</strong> button on the page.</li>
+      </ol>
+      <div class="warn"><strong>No key needed.</strong> If you see a "Private key file" field, you have clicked "Pack extension" by mistake — close it and use "Load unpacked" instead. No Google sign-in is required either.</div>
+    </section>
+
+    <section id="usage">
+      <h2>How to use</h2>
+      <ol class="steps">
+        <li>Open a chat on DeepSeek, then open the ChatStore side panel.</li>
+        <li>Press <strong>Fetch conversation</strong>. The extension reads the visible chat and any messages it observes from the page.</li>
+        <li>Add an optional <strong>persona</strong> and <strong>note</strong>.</li>
+        <li>Press <strong>Export XML</strong> to download the file, or <strong>Save to archive</strong> to keep it in the browser.</li>
+        <li>Find saved chats under the <strong>Archive</strong> tab; use <strong>Export all XML</strong> to download everything at once.</li>
+      </ol>
+      <p class="note">If no messages are detected, scroll the chat to load them and fetch again. The extension never modifies your DeepSeek conversation.</p>
+    </section>
+
+    <section id="about">
+      <h2>About this project</h2>
+      <p>ChatStore began as a university coursework project on XML persistence, concurrency and crash recovery. This extension is the real-world counterpart: it brings the same XML export idea to the actual DeepSeek website, so anyone can download and use it — not just run a local demo.</p>
+      <p class="note">Safari does not support Chromium extensions. Safari users can still explore the coursework code in the repository.</p>
+    </section>
+
+    <footer>ChatStore for DeepSeek · Local-first XML archive · Free download</footer>
+  </div>
+</body>
+</html>
