@@ -116,14 +116,17 @@ function activeDeepSeekTab() {
   });
 }
 
-function sendToTab(tabId, msg) {
+// Ask the service worker to inject a fresh extractor into the live DeepSeek tab.
+// This avoids depending on an already-injected content script (which goes stale
+// whenever the extension is reloaded but the page is not).
+function fetchFromBackground() {
   return new Promise(function (resolve) {
     try {
-      chrome.tabs.sendMessage(tabId, msg, function (resp) {
-        if (chrome.runtime.lastError) resolve(null);
-        else resolve(resp);
+      chrome.runtime.sendMessage({ type: 'FETCH_PAGE' }, function (resp) {
+        if (chrome.runtime.lastError) resolve({ ok: false, error: chrome.runtime.lastError.message });
+        else resolve(resp || { ok: false, error: 'No response from extension worker' });
       });
-    } catch (e) { resolve(null); }
+    } catch (e) { resolve({ ok: false, error: e.message }); }
   });
 }
 
@@ -152,9 +155,10 @@ async function fetchConversation() {
     toast('Not on a DeepSeek chat page');
     return;
   }
-  var resp = await sendToTab(tab.id, { type: 'GET_CONVERSATION' });
+  var resp = await fetchFromBackground();
   if (!resp || !resp.ok || !resp.data) {
-    $('status').textContent = 'Could not read the page. Reload DeepSeek and try again.';
+    var why = (resp && resp.error) ? ' (' + resp.error + ')' : '';
+    $('status').textContent = 'Could not read the page' + why + '. Reload the extension once and try again.';
     toast('Fetch failed');
     return;
   }
@@ -173,9 +177,16 @@ async function fetchConversation() {
   $('meta-note').value = '';
   renderMessages(current.messages);
   var n = current.messages.length;
-  $('status').textContent = 'Fetched ' + n + ' message' + (n === 1 ? '' : 's') + '. Add a note/persona, then save or export.';
-  if (n) toast('✓ Got ' + n + ' message' + (n === 1 ? '' : 's'));
-  else toast('No messages detected — try scrolling the chat and fetching again');
+  if (n) {
+    $('status').textContent = 'Fetched ' + n + ' message' + (n === 1 ? '' : 's') + '. Add a note/persona, then save or export.';
+    toast('✓ Got ' + n + ' message' + (n === 1 ? '' : 's'));
+  } else {
+    var d = data.diag || {};
+    $('status').textContent = 'Page read, but no messages detected. Scanned ' +
+      (d.candidates == null ? '?' : d.candidates) + ' text blocks / ' +
+      (d.bodyLen == null ? '?' : d.bodyLen) + ' characters. Scroll the chat and retry.';
+    toast('No messages detected');
+  }
 }
 
 function renderMessages(messages) {
