@@ -7,27 +7,39 @@
   <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
+  <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-mark">&lt;/&gt;</div>
       <div>
         <div class="brand-title">ChatStore</div>
-        <div class="brand-sub">DeepSeek conversation archive</div>
+        <div class="brand-sub">DeepSeek &rarr; XML</div>
       </div>
     </div>
     <span id="connection-dot" class="dot dot-off" title="DeepSeek page status"></span>
   </header>
 
+  <!-- TABS -->
   <nav class="tabs">
     <button class="tab active" data-tab="current"><span class="tab-ico">◈</span> Current chat</button>
     <button class="tab" data-tab="history"><span class="tab-ico">▤</span> Archive</button>
+    <span class="tab-slider"></span>
   </nav>
 
   <!-- CURRENT CHAT -->
   <section id="tab-current" class="tab-panel active">
+    <!-- hero -->
     <div class="hero-card">
+      <div class="hero-eyebrow">THREE STEPS &middot; ALL LOCAL</div>
       <div class="hero-title">Your chat, as XML.</div>
-      <div class="hero-sub">Fetch a DeepSeek conversation and save it locally.</div>
+      <div class="hero-sub">Fetch a conversation, label it, export it.</div>
+      <div class="steps" aria-hidden="true">
+        <div class="step"><span class="step-n">1</span><span>Fetch</span></div>
+        <span class="step-line"></span>
+        <div class="step"><span class="step-n">2</span><span>Label</span></div>
+        <span class="step-line"></span>
+        <div class="step"><span class="step-n">3</span><span>Export</span></div>
+      </div>
       <div class="hero-actions">
         <button id="btn-fetch" class="btn btn-primary"><span class="btn-ico">↓</span> Fetch conversation</button>
         <button id="btn-export" class="btn btn-ghost"><span class="btn-ico">↗</span> Export XML</button>
@@ -36,6 +48,7 @@
 
     <div id="status" class="status">Open chat.deepseek.com, then press Fetch conversation.</div>
 
+    <!-- meta -->
     <div class="meta-card">
       <div class="meta-row">
         <label for="meta-title">Title</label>
@@ -47,6 +60,8 @@
       </div>
     </div>
 
+    <!-- messages -->
+    <div class="list-head"><span>Messages</span><span id="msg-count" class="count-badge">0</span></div>
     <div id="message-list" class="message-list">
       <div class="empty">
         <div class="empty-ico">◇</div>
@@ -76,7 +91,7 @@
   <div id="toast" class="toast"></div>
 
   <footer class="footer">
-    <span class="footer-badge">LOCAL · XML · IndexedDB</span>
+    <span class="footer-badge">LOCAL &middot; XML &middot; IndexedDB</span>
     <button id="btn-export-all" class="link-btn">Export all ↗</button>
   </footer>
 
