@@ -191,14 +191,6 @@ async function fetchConversation() {
 
 function renderMessages(messages) {
   var box = $('message-list');
-  var badge = $('msg-count');
-  var n0 = (messages || []).length;
-  if (badge) {
-    badge.textContent = n0;
-    badge.classList.remove('bump');
-    void badge.offsetWidth; // restart the animation
-    if (n0) badge.classList.add('bump');
-  }
   if (!messages || !messages.length) {
     box.innerHTML = '<div class="empty"><div class="empty-ico">◇</div><div>No messages yet</div><div class="empty-hint">Fetch a chat to see it here</div></div>';
     return;
