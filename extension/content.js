@@ -1,66 +1,81 @@
-// content.js — Runs in DeepSeek page isolated world.
-// Collects captured messages from the MAIN-world hook, scrapes DOM as fallback,
-// and injects a small floating "Export XML" button into the page.
-
+// content.js — reads the visible DeepSeek conversation.
+// Two sources: (1) MAIN-world network hook for messages sent/generated while the panel is open,
+// (2) DOM scraping with layout + text heuristics that work despite DeepSeek's hashed CSS classes.
 (function () {
   'use strict';
   var STORE_KEY = 'chatstore_captured';
-  var CHANNEL = '__chatstore_capture__';
+  var captured = [];
+  var seen = {};
 
-  // Let the service worker install the MAIN-world fetch/XHR hook.
   try { chrome.runtime.sendMessage({ type: 'CONTENT_READY' }); } catch (e) {}
 
-  // Receive messages emitted by the MAIN-world hook.
+  function keyOf(type, text) {
+    return (type || '') + '|' + String(text || '').slice(0, 120);
+  }
+
+  function remember(payload) {
+    if (!payload || typeof payload.text !== 'string') return;
+    var text = payload.text.trim();
+    if (text.length < 2) return;
+    var type = payload.type === 'user' ? 'user' : 'assistant';
+    var key = keyOf(type, text);
+    if (seen[key]) return;
+    seen[key] = 1;
+    captured.push({ type: type, text: text, ts: payload.ts || Date.now(), source: payload.source || 'hook' });
+    if (captured.length > 400) captured = captured.slice(-400);
+    try { chrome.storage.session.set({ [STORE_KEY]: captured }); } catch (e) {}
+  }
+
   window.addEventListener('message', function (event) {
     if (event.source !== window) return;
-    var data = event.data;
-    if (!data || !data.__chatstore || !data.payload) return;
-    var payload = data.payload;
-    if (!payload.text || typeof payload.text !== 'string') return;
-    try {
-      chrome.storage.session.get(STORE_KEY, function (result) {
-        var items = result[STORE_KEY] || [];
-        // Deduplicate: same role + same text within 3 seconds.
-        var dup = items.some(function (x) {
-          return x.type === payload.type && x.text === payload.text && Math.abs(x.ts - payload.ts) < 3000;
-        });
-        if (!dup) {
-          items.push({ type: payload.type, text: payload.text, ts: payload.ts || Date.now(), source: payload.source || 'hook' });
-          if (items.length > 400) items = items.slice(-400);
-          chrome.storage.session.set({ [STORE_KEY]: items });
-        }
-      });
-    } catch (e) {}
+    var d = event.data;
+    if (d && d.__chatstore && d.payload) remember(d.payload);
   });
 
-  // DOM scraping selectors — multiple strategies for DeepSeek's changing markup.
-  var DOM_SELECTORS = [
-    '[data-testid*="message"]',
-    '[class*="message-content"]',
-    '[class*="chat-message"]',
-    '[class*="Message"]',
-    'div[class*="assistant"]',
-    'div[class*="user-message"]'
-  ];
+  // Best-effort restore; never blocks the UI.
+  try {
+    chrome.storage.session.get(STORE_KEY, function (r) {
+      var items = (r && r[STORE_KEY]) || [];
+      items.forEach(function (m) {
+        var k = keyOf(m.type, m.text);
+        if (!seen[k]) { seen[k] = 1; captured.push(m); }
+      });
+    });
+  } catch (e) {}
+
+  // Short UI labels that are never conversation messages.
+  var UI_LABEL = /^(复制|点赞|点踩|分享|朗读|重试|编辑|深度思考|联网搜索|发送消息|给 DeepSeek 发送消息|请求|停止|新对话|深度思考 \(R1\)$|内容由 AI 生成|仅供参考)/;
 
   function scrapeDOM() {
-    var results = [];
-    var seen = new Set();
-    DOM_SELECTORS.forEach(function (selector) {
-      try {
-        var nodes = document.querySelectorAll(selector);
-        nodes.forEach(function (node) {
-          var text = (node.innerText || node.textContent || '').trim();
-          if (!text || text.length < 2 || text.length > 8000) return;
-          if (seen.has(text)) return;
-          var cls = ((node.className && node.className.toString()) || '').toLowerCase();
-          var role = /user|human|self/.test(cls) ? 'user' : /assistant|ai|bot|response/.test(cls) ? 'assistant' : 'unknown';
-          results.push({ type: role, text: text, ts: Date.now(), source: 'dom' });
-          seen.add(text);
-        });
-      } catch (e) {}
-    });
-    return results;
+    var out = [];
+    var localSeen = {};
+    var nodes = document.querySelectorAll('div, article, section, p');
+    var leftCut = Math.min(210, window.innerWidth * 0.2);
+    var vw = window.innerWidth;
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var txt = (el.innerText || '').trim();
+      if (txt.length < 4 || txt.length > 12000) continue;
+      if (UI_LABEL.test(txt)) continue;
+      // Skip wrappers whose text is essentially just one child's text.
+      var dup = false;
+      for (var j = 0; j < el.children.length; j++) {
+        var ct = (el.children[j].innerText || '').trim();
+        if (ct.length >= 4 && ct.length >= txt.length * 0.9 && txt.indexOf(ct) >= 0) { dup = true; break; }
+      }
+      if (dup) continue;
+      var rect = el.getBoundingClientRect();
+      if (rect.width < 40 || rect.height < 8) continue;
+      if (rect.left < leftCut) continue;                       // DeepSeek history sidebar
+      if (rect.top > window.innerHeight + 400) continue;      // far below viewport
+      var key = txt.slice(0, 80);
+      if (localSeen[key] || seen[key]) continue;
+      localSeen[key] = 1;
+      // User bubbles sit to the right of the chat column; assistant replies span the left/width.
+      var type = rect.left > vw * 0.45 ? 'user' : 'assistant';
+      out.push({ type: type, text: txt, ts: Date.now(), source: 'dom' });
+    }
+    return out;
   }
 
   function titleFromPage() {
@@ -68,38 +83,34 @@
     return t.replace(/\s*[-–|]\s*DeepSeek.*$/i, '').trim() || 'DeepSeek conversation';
   }
 
-  function getConversation(callback) {
-    chrome.storage.session.get(STORE_KEY, function (result) {
-      var captured = result[STORE_KEY] || [];
-      var dom = scrapeDOM();
-      // Merge: prefer hook-captured messages, add DOM-only ones if hook is empty.
-      var messages = captured.slice();
-      if (!messages.length) messages = dom;
-      callback({
-        title: titleFromPage(),
-        url: location.href,
-        messages: messages.map(function (m) {
-          return { type: m.type, text: m.text, ts: m.ts, source: m.source };
-        }),
-        fetchedAt: Date.now()
-      });
+  function getConversation() {
+    var dom = scrapeDOM();
+    var messages = captured.slice();
+    dom.forEach(function (m) {
+      var k = keyOf(m.type, m.text);
+      if (!seen[k]) { seen[k] = 1; messages.push(m); }
     });
+    return {
+      title: titleFromPage(),
+      url: location.href,
+      messages: messages.map(function (m) {
+        return { type: m.type, text: m.text, ts: m.ts, source: m.source };
+      }),
+      fetchedAt: Date.now()
+    };
   }
 
-  // Answer queries from side panel.
+  // Synchronous reply — never leaves the side panel waiting.
   chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     if (!msg || !msg.type) return;
     if (msg.type === 'GET_CONVERSATION') {
-      getConversation(function (data) { sendResponse({ ok: true, data: data }); });
+      try { sendResponse({ ok: true, data: getConversation() }); }
+      catch (e) { sendResponse({ ok: true, data: { title: titleFromPage(), url: location.href, messages: [], fetchedAt: Date.now() } }); }
       return true;
     }
-    if (msg.type === 'PING') {
-      sendResponse({ ok: true, url: location.href });
-      return true;
-    }
+    if (msg.type === 'PING') { sendResponse({ ok: true, url: location.href }); return true; }
   });
 
-  // Inject a floating export button into the DeepSeek page.
   function injectButton() {
     if (document.getElementById('chatstore-export-btn')) return;
     var btn = document.createElement('button');
@@ -115,19 +126,16 @@
     btn.addEventListener('mouseenter', function () { btn.style.background = '#0d9488'; });
     btn.addEventListener('mouseleave', function () { btn.style.background = '#0f766e'; });
     btn.addEventListener('click', function () {
-      getConversation(function (data) {
-        try { chrome.runtime.sendMessage({ type: 'EXPORT_XML_FROM_PAGE', data: data }); } catch (e) {}
-      });
+      try { chrome.runtime.sendMessage({ type: 'EXPORT_XML_FROM_PAGE', data: getConversation() }); } catch (e) {}
     });
     (document.body || document.documentElement).appendChild(btn);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', injectButton);
-  } else {
-    injectButton();
-  }
-  // Re-inject after SPA navigation.
-  var observer = new MutationObserver(function () { injectButton(); });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectButton);
+  else injectButton();
+
+  try {
+    var observer = new MutationObserver(function () { injectButton(); });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
 })();
